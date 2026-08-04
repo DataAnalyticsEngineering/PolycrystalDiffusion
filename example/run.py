@@ -1,8 +1,6 @@
-import h5py
-import numpy as np
 import marimo
 
-__generated_with = "0.16.5"
+__generated_with = "0.23.16"
 app = marimo.App(
     width="full",
     app_title="PolycrystalDiffusion",
@@ -44,7 +42,9 @@ def _(os):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md("""## Geometry""")
+    mo.md("""
+    ## Geometry
+    """)
     return
 
 
@@ -127,7 +127,9 @@ def _(def_domain, domain_size_input, n_grains, np):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Discretization""")
+    mo.md(r"""
+    ## Discretization
+    """)
     return
 
 
@@ -179,7 +181,9 @@ def _(def_thickness, thickness_input, voxel_length):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Generate voxel representation of microstructure""")
+    mo.md(r"""
+    ## Generate voxel representation of microstructure
+    """)
     return
 
 
@@ -358,7 +362,9 @@ def _(
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md("""## Material parameters""")
+    mo.md("""
+    ## Material parameters
+    """)
     return
 
 
@@ -501,7 +507,9 @@ def _(diff_bulk, diff_para, diff_perp, mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Simulation""")
+    mo.md(r"""
+    ## Simulation
+    """)
     return
 
 
@@ -561,76 +569,6 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(
-    diff_bulk,
-    diff_para,
-    diff_perp,
-    domain_size,
-    load_input,
-    ms_dsn,
-    ms_fn,
-    result_prefix_input,
-    sim_output_select,
-    sim_type_select,
-):
-    # Generate input file for FANS simulation
-
-    input_FANS = dict()
-    input_FANS["microstructure"] = dict()
-    input_FANS["microstructure"]["filepath"] = ms_fn
-    input_FANS["microstructure"]["datasetname"] = f"{ms_dsn}/eroded_image"
-    input_FANS["microstructure"]["L"] = domain_size
-
-    input_FANS["problem_type"] = "thermal"
-    input_FANS["materials"] = []
-
-    with h5py.File(ms_fn, "r") as _f:
-        _n_phases = len(np.unique(_f[f"{ms_dsn}/eroded_image"][:]))
-
-    mat = dict()
-    mat["phases"] = list(range(_n_phases))
-    mat["matmodel"] = "GBDiffusion"
-    mat["material_properties"] = dict()
-    mat["material_properties"]["GB_uniformity"] = True
-    mat["material_properties"]["D_bulk"] = diff_bulk
-    mat["material_properties"]["D_perp"] = diff_perp
-    mat["material_properties"]["D_par"] = diff_para
-
-    input_FANS["materials"].append(mat)
-
-    input_FANS["method"] = "cg"
-    input_FANS["error_parameters"] = dict()
-    input_FANS["error_parameters"]["measure"] = "Linfinity"
-    input_FANS["error_parameters"]["type"] = "absolute"
-    input_FANS["error_parameters"]["tolerance"] = 1e-10
-
-    input_FANS["n_it"] = 1000
-
-    _loading = []
-    _sim_output_list = []
-    match sim_type_select.value:
-        case "full-field results":
-            _loading.append([[float(_n) for _n in load_input.value.split(",")]])
-            if "concentration field" in sim_output_select.value:
-                _sim_output_list.append("displacement")
-            if "concentration fluctuation field" in sim_output_select.value:
-                _sim_output_list.append("displacement_fluctuation")
-            if "concentration gradient field" in sim_output_select.value:
-                _sim_output_list.append("strain")
-            if "flux field" in sim_output_select.value:
-                _sim_output_list.append("stress")
-        case "effective diffusivity":
-            _loading.append([[1, 0, 0]])
-            _sim_output_list.append("homogenized_tangent")
-
-    input_FANS["macroscale_loading"] = _loading
-
-    input_FANS["results_prefix"] = result_prefix_input.value
-    input_FANS["results"] = _sim_output_list
-    return (input_FANS,)
-
-
-@app.cell(hide_code=True)
 def _(mo):
     export_input = mo.ui.run_button(label="Export input file")
     export_input
@@ -638,9 +576,80 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(export_input, input_FANS, input_fn_input, json):
+def _(
+    diff_bulk,
+    diff_para,
+    diff_perp,
+    domain_size,
+    export_input,
+    h5py,
+    input_fn_input,
+    json,
+    load_input,
+    ms_dsn,
+    ms_fn,
+    np,
+    result_prefix_input,
+    sim_output_select,
+    sim_type_select,
+):
     input_fn = f"{input_fn_input.value}.json"
     if export_input.value:
+        # Generate input file for FANS simulation
+
+        input_FANS = dict()
+        input_FANS["microstructure"] = dict()
+        input_FANS["microstructure"]["filepath"] = ms_fn
+        input_FANS["microstructure"]["datasetname"] = f"{ms_dsn}/eroded_image"
+        input_FANS["microstructure"]["L"] = domain_size
+
+        input_FANS["problem_type"] = "thermal"
+        input_FANS["materials"] = []
+
+        with h5py.File(ms_fn, "r") as _f:
+            _n_phases = len(np.unique(_f[f"{ms_dsn}/eroded_image"][:]))
+
+        mat = dict()
+        mat["phases"] = list(range(_n_phases))
+        mat["matmodel"] = "GBDiffusion"
+        mat["material_properties"] = dict()
+        mat["material_properties"]["GB_uniformity"] = True
+        mat["material_properties"]["D_bulk"] = diff_bulk
+        mat["material_properties"]["D_perp"] = diff_perp
+        mat["material_properties"]["D_par"] = diff_para
+
+        input_FANS["materials"].append(mat)
+
+        input_FANS["method"] = "cg"
+        input_FANS["error_parameters"] = dict()
+        input_FANS["error_parameters"]["measure"] = "Linfinity"
+        input_FANS["error_parameters"]["type"] = "absolute"
+        input_FANS["error_parameters"]["tolerance"] = 1e-10
+
+        input_FANS["n_it"] = 1000
+
+        _loading = []
+        _sim_output_list = []
+        match sim_type_select.value:
+            case "full-field results":
+                _loading.append([[float(_n) for _n in load_input.value.split(",")]])
+                if "concentration field" in sim_output_select.value:
+                    _sim_output_list.append("displacement")
+                if "concentration fluctuation field" in sim_output_select.value:
+                    _sim_output_list.append("displacement_fluctuation")
+                if "concentration gradient field" in sim_output_select.value:
+                    _sim_output_list.append("strain")
+                if "flux field" in sim_output_select.value:
+                    _sim_output_list.append("stress")
+            case "effective diffusivity":
+                _loading.append([[1, 0, 0]])
+                _sim_output_list.append("homogenized_tangent")
+
+        input_FANS["macroscale_loading"] = _loading
+
+        input_FANS["results_prefix"] = result_prefix_input.value
+        input_FANS["results"] = _sim_output_list
+
         with open(f"{input_fn}", "w", encoding="utf-8") as _f:
             json.dump(input_FANS, _f, ensure_ascii=False, indent=4)
     return (input_fn,)
@@ -679,7 +688,9 @@ def _(input_fn, mo, n_processes_input, result_fn_input, run_fans, subprocess):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""## Results and visualization""")
+    mo.md(r"""
+    ## Results and visualization
+    """)
     return
 
 
