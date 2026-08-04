@@ -43,7 +43,41 @@ def _(os):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Geometry
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Geometry</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
@@ -128,7 +162,41 @@ def _(def_domain, domain_size_input, n_grains, np):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Discretization
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Discretization</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
@@ -182,7 +250,41 @@ def _(def_thickness, thickness_input, voxel_length):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Generate voxel representation of microstructure
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Generate voxel representation of microstructure</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
@@ -363,7 +465,41 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ## Material parameters
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Material parameters</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
@@ -508,7 +644,41 @@ def _(diff_bulk, diff_para, diff_perp, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Simulation
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Simulation</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
@@ -517,7 +687,7 @@ def _(mo):
 def _(mo):
     _options_fields = ["full-field results", "effective diffusivity"]
     sim_type_select = mo.ui.dropdown(
-        label="Selection simulation type:", options=_options_fields
+        label="Selection simulation type:", options=_options_fields, value=_options_fields[0]
     )
     sim_type_select
     return (sim_type_select,)
@@ -533,7 +703,7 @@ def _(mo, sim_type_select):
             "flux field",
         ]
         sim_output_select = mo.ui.multiselect(
-            label="Select all fields to be computed:", options=_options_fields
+            label="Select fields:", options=_options_fields
         )
         mo.output.replace(sim_output_select)
     return (sim_output_select,)
@@ -672,8 +842,18 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(input_fn, mo, n_processes_input, result_fn_input, run_fans, subprocess):
+def _(
+    export_input,
+    input_fn,
+    mo,
+    n_processes_input,
+    result_fn_input,
+    run_fans,
+    subprocess,
+):
     result_fn = f"{result_fn_input.value}.h5"
+    if export_input.value:
+        mo.output.replace(mo.md("Generated input file!"))
     if run_fans.value:
         mo.output.replace(mo.md("Running FANS..."))
         with mo.capture_stdout() as _buffer:
@@ -689,7 +869,41 @@ def _(input_fn, mo, n_processes_input, result_fn_input, run_fans, subprocess):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Results and visualization
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                background-color: rgb(62, 68, 76);
+                color: white;
+                padding: 0px 25px;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+
+    <header>
+        <h1>Results and visualization</h1>
+    </header>
+
+    </body>
+    </html>
     """)
     return
 
