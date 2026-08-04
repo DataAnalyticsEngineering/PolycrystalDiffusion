@@ -1,3 +1,5 @@
+import h5py
+import numpy as np
 import marimo
 
 __generated_with = "0.16.5"
@@ -580,12 +582,21 @@ def _(
     input_FANS["microstructure"]["L"] = domain_size
 
     input_FANS["problem_type"] = "thermal"
-    input_FANS["matmodel"] = "GBDiffusion"
-    input_FANS["material_properties"] = dict()
-    input_FANS["material_properties"]["GB_unformity"] = True
-    input_FANS["material_properties"]["D_bulk"] = diff_bulk
-    input_FANS["material_properties"]["D_perp"] = diff_perp
-    input_FANS["material_properties"]["D_par"] = diff_para
+    input_FANS["materials"] = []
+
+    with h5py.File(ms_fn, "r") as _f:
+        _n_phases = len(np.unique(_f[f"{ms_dsn}/eroded_image"][:]))
+
+    mat = dict()
+    mat["phases"] = list(range(_n_phases))
+    mat["matmodel"] = "GBDiffusion"
+    mat["material_properties"] = dict()
+    mat["material_properties"]["GB_uniformity"] = True
+    mat["material_properties"]["D_bulk"] = diff_bulk
+    mat["material_properties"]["D_perp"] = diff_perp
+    mat["material_properties"]["D_par"] = diff_para
+
+    input_FANS["materials"].append(mat)
 
     input_FANS["method"] = "cg"
     input_FANS["error_parameters"] = dict()
