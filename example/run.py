@@ -1030,7 +1030,6 @@ def _(
     mo,
     ms_dsn,
     ms_fn,
-    n_grains,
     np,
     result_fn,
     result_prefix_input,
@@ -1067,8 +1066,6 @@ def _(
                             _field = np.linalg.norm(_field_ref[:], axis=-1)
                 else:
                     _field = _field_ref[:]
-                    if visu_output_select.value == "microstructure":
-                        _field = _field < n_grains
 
             vertex_scalars = map_coordinates(
                 _field, verts.T / spacing[:, None], order=1
